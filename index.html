@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blender 3D pieces</title>
+<meta name="description" content="Interactive 3D pieces made in Blender: an exploded mechanical watch, an exploded turbofan engine and a game-ready treasure chest.">
+<meta property="og:title" content="Blender 3D pieces">
+<meta property="og:description" content="Pull a mechanical watch and a jet engine apart, and open a game-ready treasure chest, live in 3D.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://j-java-j.github.io/blender-pieces/">
+<meta property="og:image" content="https://j-java-j.github.io/blender-pieces/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#d8a03c">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light;--ochre:#d8a03c;--red:#c2402f;--petrol:#2f5d62;--black:#15130f;--bone:#f3efe6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--black);color:var(--bone);font:17px/1.5 Barlow,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2{font:600 clamp(34px,4.4vw,52px)/1.02 "Barlow Semi Condensed",Barlow,"Arial Narrow",sans-serif;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+p{margin:0;max-width:44ch}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+header{position:absolute;inset:0 0 auto;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px max(3vw,16px);color:#17130a;font-weight:500}
+header nav{display:flex;gap:clamp(12px,2vw,26px)}
+header a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+header nav a:hover{text-decoration:underline;text-underline-offset:5px}
+</style>
+<header><span>Blender 3D pieces</span><nav aria-label="Pieces"><a href="#watch">Watch</a><a href="#engine">Engine</a><a href="#chest">Chest</a></nav></header>
+
+<style>
+.piece{position:relative;background:var(--paper);color:var(--ink);overflow:clip}
+.stage{position:relative;height:clamp(560px,100svh,940px);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.stage.grab{cursor:grabbing}
+.stage:focus-visible{outline-offset:-6px}
+.poster,.live{position:absolute;inset:0;width:100%;height:100%}
+.poster{object-fit:contain;transition:opacity .7s;pointer-events:none}
+.live{opacity:0;transition:opacity .7s}
+.on .live{opacity:1}.on .poster{opacity:0}
+.over{position:absolute;inset:0;pointer-events:none}
+.labels{position:absolute;inset:0;opacity:0;font:500 15px/1.15 "Barlow Semi Condensed",Barlow,sans-serif}
+.labels span{position:absolute;left:0;top:0;white-space:nowrap}
+.labels svg{position:absolute;inset:0;width:100%;height:100%}
+.labels path{stroke:currentColor;stroke-width:1;fill:none;opacity:.55}
+.copy{position:absolute;left:max(3vw,16px);bottom:104px;width:min(380px,40vw);pointer-events:none}
+.copy p{font-size:17px}
+.bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px 22px;padding:12px max(3vw,16px) 22px}
+.pull{flex:1 1 320px;max-width:560px;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;font-weight:500}
+.pull input{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:ew-resize;color:inherit}
+.pull input::-webkit-slider-runnable-track{height:3px;background:currentColor;border-radius:2px}
+.pull input::-moz-range-track{height:3px;background:currentColor;border-radius:2px}
+.pull input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-13.5px;border-radius:50%;background:var(--ink);border:3px solid var(--paper);box-shadow:0 0 0 2px var(--ink)}
+.pull input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--ink);border:3px solid var(--paper);box-shadow:0 0 0 2px var(--ink)}
+.keys{display:flex;flex-wrap:wrap;gap:6px}
+button{font:500 16px/1 Barlow,Arial,sans-serif;color:var(--ink);background:none;border:1.5px solid color-mix(in srgb,var(--ink) 45%,transparent);border-radius:22px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tell{margin-left:auto;text-align:right;font-weight:500;min-width:9ch}
+.status{font-size:15px;font-weight:400}
+.nogl .bar,.nogl .labels{display:none}
+@media(max-width:1080px){.tell{display:none}}
+@media(max-width:860px){
+ [data-labels]{display:none}
+ .stage{height:min(82svh,142vw);min-height:460px}
+ .copy{position:static;width:auto;padding:4px max(3vw,16px) 6px}
+ .bar{position:static;flex-wrap:wrap;padding-top:8px;padding-bottom:26px}
+ .tell{display:block;margin:0;text-align:left;order:-1;flex:1 0 100%;min-height:1.5em}
+}
+.stills{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))}
+figure{margin:0;position:relative;background:var(--f,#1b1b1c);color:var(--c,var(--bone));display:flex;flex-direction:column}
+figure img{width:100%;height:100%;object-fit:cover;aspect-ratio:16/11}
+.maps div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;flex:1}
+.maps img{aspect-ratio:1;height:auto}
+figcaption{padding:12px max(3vw,16px) 18px;font-size:16px}
+</style>
+
+<main>
+<section class="piece" id="watch" style="--paper:var(--ochre);--ink:#17130a">
+  <div class="stage" data-piece="watch" tabindex="0" role="group" aria-label="Automatic watch, 3D view. Drag sideways to spin, arrow keys also work.">
+    <picture><source media="(max-width:860px)" srcset="img/watch-tall.webp"><img class="poster" src="img/watch-exploded.webp" alt="Mechanical watch pulled apart along one axis: crystal, bezel, case, blue dial ring, striped bridges, brass gears, mainplate, rotor and caseback" fetchpriority="high"></picture>
+    <div class="over"><div class="labels" aria-hidden="true"></div></div>
+  </div>
+  <div class="copy"><h1>Automatic watch</h1><p>69 parts, and the gear train really runs. The tooth counts are worked out so the small seconds hand turns once a minute at 28,800 beats an hour.</p></div>
+  <div class="bar">
+    <label class="pull"><span>Together</span><input type="range" id="pull-watch" min="0" max="1000" value="1000" aria-label="Pull the watch apart"><span>Apart</span></label>
+    <div class="keys"><button type="button" id="lab-watch" data-labels aria-pressed="true">Labels</button><button type="button" id="sh-watch" data-mode="shaded" aria-pressed="true">Shaded</button><button type="button" id="wi-watch" data-mode="wire" aria-pressed="false">Wireframe</button><button type="button" id="zo-watch" data-zoom>Zoom in</button></div>
+    <div class="tell"><span class="partname"></span> <span class="status" role="status"></span></div>
+  </div>
+</section>
+<div class="stills">
+  <figure style="--f:#1b1b1c"><img src="img/watch-movement.webp" loading="lazy" width="1600" height="1100" alt="Close-up of the watch movement: striped steel bridges, ruby jewels in gold settings, blued screws, brass gears over a circular-grained mainplate"><figcaption>The movement up close. The stripes, circular graining and brushing are procedural surface maps.</figcaption></figure>
+  <figure style="--f:var(--ochre);--c:#17130a"><img src="img/watch-assembled.webp" loading="lazy" width="1600" height="1100" alt="The assembled watch from the front, open dial showing the gears"><figcaption>Everything back in the case.</figcaption></figure>
+</div>
+<section class="piece" id="engine" style="--paper:var(--red);--ink:#fff">
+  <div class="stage" data-piece="engine" tabindex="0" role="group" aria-label="Turbofan engine, 3D view. Drag sideways to spin, arrow keys also work.">
+    <picture><source media="(max-width:860px)" srcset="img/engine-tall.webp"><img class="poster" src="img/engine-exploded.webp" loading="lazy" alt="Jet engine pulled apart along its shaft: white intake, carbon fan blades, clamshell cowls, compressor discs, combustor with fuel nozzles, bronze turbine discs and a chevron nozzle"></picture>
+    <div class="over"><div class="labels" aria-hidden="true"></div></div>
+  </div>
+  <div class="copy"><h2>Turbofan engine</h2><p>1,751 blades and vanes, each one lofted from airfoil sections. The cowls open like a clamshell, and the two shafts turn at different speeds.</p></div>
+  <div class="bar">
+    <label class="pull"><span>Together</span><input type="range" id="pull-engine" min="0" max="1000" value="1000" aria-label="Pull the engine apart"><span>Apart</span></label>
+    <div class="keys"><button type="button" id="lab-engine" data-labels aria-pressed="true">Labels</button><button type="button" id="sh-engine" data-mode="shaded" aria-pressed="true">Shaded</button><button type="button" id="wi-engine" data-mode="wire" aria-pressed="false">Wireframe</button><button type="button" id="zo-engine" data-zoom>Zoom in</button></div>
+    <div class="tell"><span class="partname"></span> <span class="status" role="status"></span></div>
+  </div>
+</section>
+<div class="stills">
+  <figure style="--f:var(--red);--c:#fff"><img src="img/engine-core.webp" loading="lazy" width="1600" height="1100" alt="Close-up of the engine core: compressor discs, combustor with cooling holes and copper fuel manifold, seven bronze turbine discs"><figcaption>The hot section: fuel manifold, combustor and seven turbine discs.</figcaption></figure>
+  <figure style="--f:var(--red);--c:#fff"><img src="img/engine-front.webp" loading="lazy" width="1600" height="1100" alt="The assembled engine seen from the intake, showing twenty curved carbon blades with metal leading edges"><figcaption>Assembled, looking into the intake.</figcaption></figure>
+</div>
+<section class="piece" id="chest" style="--paper:var(--petrol);--ink:#fff">
+  <div class="stage" data-piece="chest" tabindex="0" role="group" aria-label="Treasure chest, 3D view. Drag sideways to spin, arrow keys also work.">
+    <picture><source media="(max-width:860px)" srcset="img/chest-tall.webp"><img class="poster" src="img/chest-open.webp" loading="lazy" alt="Open wooden treasure chest with iron straps, a brass lock, quilted red velvet lining and a heap of gold coins and gems"></picture>
+    <div class="over"></div>
+  </div>
+  <div class="copy"><h2>Treasure chest</h2><p>A game prop, ready to import: baked PBR textures, three levels of detail, collision hulls and an animated lid. The top layer of coins fell into place in a physics simulation.</p></div>
+  <div class="bar">
+    <label class="pull"><span>Closed</span><input type="range" id="pull-chest" min="0" max="1000" value="1000" aria-label="Open the lid"><span>Open</span></label>
+    <div class="keys"><button type="button" id="sh-chest" data-mode="shaded" aria-pressed="true">Textured</button><button type="button" id="wi-chest" data-mode="wire" aria-pressed="false">Wireframe</button><button type="button" id="no-chest" data-mode="normal" aria-pressed="false">Normals</button><button type="button" id="l0-chest" data-lod="0" aria-pressed="true">LOD 0</button><button type="button" id="l1-chest" data-lod="1" aria-pressed="false">LOD 1</button><button type="button" id="l2-chest" data-lod="2" aria-pressed="false">LOD 2</button></div>
+    <div class="tell"><span class="partname" hidden></span> <span class="status" role="status"></span></div>
+  </div>
+</section>
+<div class="stills">
+  <figure style="--f:var(--petrol)"><img src="img/chest-detail.webp" loading="lazy" width="1500" height="1030" alt="Close-up of the gold coins, goblet and gems inside the chest"><figcaption>Rendered from the game mesh itself, same textures as the live view.</figcaption></figure>
+  <figure style="--f:#24474b" class="maps"><div><img src="img/chest-map-color.webp" loading="lazy" width="700" height="700" alt="Base colour texture atlas"><img src="img/chest-map-normal.webp" loading="lazy" width="700" height="700" alt="Normal map atlas"><img src="img/chest-map-orm.webp" loading="lazy" width="700" height="700" alt="Packed occlusion, roughness and metalness atlas"></div><figcaption>The chest's whole texture set: base colour, normal, and packed occlusion, roughness and metalness, 2048 px each.</figcaption></figure>
+</div>
+</main>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type="module" src="viewer.js"></script>
+</body>
+</html>
